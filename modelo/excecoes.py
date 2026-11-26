@@ -23,3 +23,9 @@ class LimiteSemanalExcedidoError(AcademiaError):
 
 class ConflitoDeHorarioError(AcademiaError):
     """O aluno já está inscrito em outra aula no mesmo dia e horário."""
+    
+class DadosInvalidosError(AcademiaError):
+    """Dados informados Inválido"""
+    
+class InscricaoInvalidaError(AcademiaError):
+    """Inscrição Inválida"""
