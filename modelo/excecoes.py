@@ -1,6 +1,3 @@
-"""Hierarquia de exceções do domínio da Academia."""
-
-
 class AcademiaError(Exception):
     """Exceção-base de todos os erros do projeto."""
 
