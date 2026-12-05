@@ -36,7 +36,7 @@ class Aluno:
         numeros = valor.replace(".", "").replace("-", "").replace(" ", "")
         if len(numeros) != 11 or not numeros.isdigit():
             raise DadosInvalidosError("O CPF deve ter 11 números.")
-        self._cpf = valor
+        self._cpf = numeros
 
     @property
     def cpf_formatado(self) -> str:
@@ -57,3 +57,22 @@ class Aluno:
         self._data_nascimento = valor
 
 # telefone
+    @property
+    def telefone(self) -> str:
+        return self._telefone
+
+    @telefone.setter
+    def telefone(self, valor: str) -> None:
+        numeros = valor.replace("(", "").replace(")", "").replace("-", "").replace(" ", "")
+        if (len(numeros) != 10 and len(numeros) != 11) or not numeros.isdigit():
+            raise DadosInvalidosError("Telefone inválido: informe DDD + número (10 ou 11 dígitos).")
+        self._telefone = numeros
+
+# metodos especiais
+    def __str__(self) -> str:
+        return f"{self._nome} (CPF: {self.cpf_formatado})"
+
+    def __eq__(self, outro: object) -> bool:
+        if not isinstance(outro, Aluno):
+            return NotImplemented
+        return self._cpf == outro._cpf
