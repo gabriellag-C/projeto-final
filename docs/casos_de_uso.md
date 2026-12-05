@@ -1,22 +1,6 @@
 # Casos de Uso — Sistema de Academia
 
-Este documento descreve os principais casos de uso do Sistema de Academia, correspondentes às funcionalidades F1 a F6 definidas no projeto.
-
-## Diagrama de casos de uso
-
-```mermaid
-flowchart LR
-    U([Usuário da aplicação])
-
-    U --> F1((F1 - Gestão de alunos))
-    U --> F2((F2 - Gestão de aulas coletivas))
-    U --> F3((F3 - Contratação de plano))
-    U --> F4((F4 - Inscrição em aula))
-    U --> F5((F5 - Check-in))
-    U --> F6((F6 - Relatórios))
-```
-
----
+Este documento descreve os casos de uso correspondentes às seis funcionalidades obrigatórias do Tema 2 — Academia (F1 a F6). Os fluxos foram redigidos de acordo com as operações e validações existentes no modelo.
 
 # F1 — Gestão de alunos
 
@@ -27,38 +11,37 @@ Usuário da aplicação.
 Cadastrar, editar e excluir alunos, mantendo nome, CPF, data de nascimento e telefone.
 
 ## Pré-condições
-- A aplicação deve estar em execução.
-- Para editar ou excluir, o aluno deve estar cadastrado.
+- A aplicação está em execução.
+- Para editar ou excluir, o aluno deve estar cadastrado na Academia.
 
 ## Fluxo principal — Cadastro
-
 1. O usuário informa nome, CPF, data de nascimento e telefone.
-2. O sistema valida os dados informados.
-3. O sistema verifica se o CPF já está cadastrado.
-4. O sistema cria e armazena o aluno.
+2. O sistema valida o nome e os tipos dos dados recebidos. O CPF é normalizado e deve conter 11 dígitos; o telefone é normalizado e deve conter 10 ou 11 dígitos.
+3. O sistema cria o objeto `Aluno` e verifica se já existe aluno cadastrado com o mesmo CPF.
+4. Se não houver CPF duplicado, a Academia armazena o aluno.
 5. O cadastro é concluído.
 
 ## Fluxo principal — Edição
-
 1. O usuário seleciona um aluno cadastrado.
 2. Informa o novo nome, a nova data de nascimento e o novo telefone.
-3. O sistema verifica se o aluno pertence à Academia.
-4. O sistema atualiza os dados.
+3. O sistema verifica se a instância do aluno está cadastrada na Academia.
+4. O sistema atualiza os três dados informados por meio das propriedades do aluno.
 5. A edição é concluída.
 
-## Fluxo principal — Exclusão
+**Observação:** o método de edição atual não altera o CPF do aluno.
 
+## Fluxo principal — Exclusão
 1. O usuário seleciona um aluno cadastrado.
-2. O sistema verifica se o aluno possui contrato vigente.
-3. Não havendo contrato vigente, o sistema remove o aluno.
-4. A exclusão é concluída.
+2. O sistema verifica se a instância do aluno está cadastrada.
+3. O sistema verifica se o aluno possui algum contrato vigente na data atual.
+4. Se não houver contrato vigente, a Academia remove o aluno da lista de alunos cadastrados.
+5. A exclusão é concluída.
 
 ## Fluxos alternativos e de exceção
-
-- Se o CPF informado já estiver cadastrado, o sistema lança `CpfDuplicadoError`.
+- Se o CPF já estiver cadastrado, o sistema lança `CpfDuplicadoError`.
 - Se o aluno não estiver cadastrado, o sistema lança `AlunoNaoEncontradoError`.
-- Se houver contrato vigente, o sistema lança `AlunoComContratoVigenteError`.
-- Se os dados informados forem inválidos, o sistema lança `DadosInvalidosError`.
+- Se houver contrato vigente no momento da exclusão, o sistema lança `AlunoComContratoVigenteError`.
+- Se nome, CPF, data de nascimento ou telefone forem inválidos, o objeto `Aluno` lança `DadosInvalidosError`.
 
 ---
 
@@ -68,43 +51,41 @@ Cadastrar, editar e excluir alunos, mantendo nome, CPF, data de nascimento e tel
 Usuário da aplicação.
 
 ## Objetivo
-Cadastrar, editar e excluir aulas coletivas, controlando modalidade, instrutor, dia, horário e capacidade.
+Cadastrar, editar e excluir aulas coletivas, controlando modalidade, instrutor, dia da semana, horário e capacidade.
 
 ## Pré-condições
-- A aplicação deve estar em execução.
-- Para editar ou excluir, a aula deve estar cadastrada.
+- A aplicação está em execução.
+- Para editar ou excluir, a aula deve estar cadastrada na Academia.
 
 ## Fluxo principal — Cadastro
-
 1. O usuário informa modalidade, instrutor, dia da semana, horário e capacidade.
-2. O sistema valida os dados informados.
-3. O sistema verifica se a aula já está cadastrada.
-4. O sistema cadastra a aula.
+2. O sistema cria o objeto `AulaColetiva`, validando os dados por meio de suas propriedades.
+3. A Academia verifica se já existe uma aula considerada igual pelo método `__eq__`.
+4. Se não houver aula igual cadastrada, a Academia armazena a nova aula.
 5. O cadastro é concluído.
 
 ## Fluxo principal — Edição
-
 1. O usuário seleciona uma aula cadastrada.
 2. Informa os novos dados da aula.
-3. O sistema verifica se a aula existe.
-4. O sistema valida a nova capacidade em relação à quantidade de inscritos.
-5. O sistema atualiza os dados.
+3. O sistema verifica se a instância da aula está cadastrada na Academia.
+4. O sistema verifica se a nova capacidade não é inferior à quantidade atual de alunos inscritos.
+5. O sistema atualiza modalidade, instrutor, dia da semana, horário e capacidade.
 6. A edição é concluída.
 
 ## Fluxo principal — Exclusão
-
 1. O usuário seleciona uma aula cadastrada.
-2. O sistema verifica se existem alunos inscritos.
-3. Não havendo inscritos, o sistema remove a aula.
-4. A exclusão é concluída.
+2. O sistema verifica se a instância da aula está cadastrada na Academia.
+3. O sistema consulta a quantidade de alunos inscritos.
+4. Se não houver inscritos, a Academia remove a aula da lista de aulas cadastradas.
+5. A exclusão é concluída.
 
 ## Fluxos alternativos e de exceção
-
-- Se a aula já estiver cadastrada, o sistema lança `AulaJaCadastradaError`.
+- Se já existir uma aula considerada igual, o sistema lança `AulaJaCadastradaError`.
 - Se a aula não estiver cadastrada, o sistema lança `AulaNaoEncontradaError`.
-- Se a capacidade informada for inválida, o sistema lança `CapacidadeInformadaInvalidaError`.
-- Se a aula possuir alunos inscritos, o sistema lança `AulaComInscritosError`.
-- Se os dados da aula forem inválidos, o sistema lança `DadosAulaInvalidosError`.
+- Se modalidade, instrutor ou dia da semana forem inválidos, o sistema lança `DadosAulaInvalidosError`.
+- Se o horário informado não for um objeto `datetime.time`, o sistema lança `DadosAulaInvalidosError`.
+- Se a capacidade for menor ou igual a zero, ou menor que a quantidade de inscritos, o sistema lança `CapacidadeInformadaInvalidaError`.
+- Se a aula possuir alunos inscritos ao tentar excluí-la, o sistema lança `AulaComInscritosError`.
 
 ---
 
@@ -114,77 +95,77 @@ Cadastrar, editar e excluir aulas coletivas, controlando modalidade, instrutor, 
 Usuário da aplicação.
 
 ## Objetivo
-Contratar um plano Mensal, Trimestral ou Anual para um aluno, calculando automaticamente o valor total e a data de término.
+Associar um plano Mensal, Trimestral ou Anual a um aluno, calculando o valor total e a data de término do contrato.
 
 ## Pré-condições
-- O aluno deve estar cadastrado.
-- Deve existir um plano disponível para contratação.
+- O aluno deve estar cadastrado na Academia.
+- Deve ser selecionado um dos tipos de plano disponíveis: Mensal, Trimestral ou Anual.
 
 ## Fluxo principal
-
-1. O usuário seleciona um aluno.
-2. Seleciona o plano Mensal, Trimestral ou Anual.
-3. O sistema verifica se o aluno está cadastrado.
-4. O sistema verifica se o aluno possui contrato vigente.
-5. O sistema calcula o valor total conforme o tipo de plano.
-6. O sistema calcula a data de término.
-7. O sistema cria e armazena o contrato.
-8. A contratação é concluída.
+1. O usuário seleciona um aluno cadastrado.
+2. Seleciona o tipo de plano: Mensal, Trimestral ou Anual.
+3. A Academia verifica se o aluno está cadastrado.
+4. A Academia verifica se o aluno já possui contrato vigente na data atual.
+5. Não havendo contrato vigente, o sistema utiliza a data atual como início do novo contrato.
+6. O objeto `Contrato` calcula a data de término com base na duração do plano.
+7. O objeto `Contrato` calcula o valor total com base no valor mensal de R$ 120,00, na quantidade de meses e no desconto do plano.
+8. A Academia armazena o contrato.
+9. A contratação é concluída.
 
 ## Regras de negócio
-
-- Plano Mensal: 30 dias, sem desconto e limite de 2 aulas coletivas por semana.
-- Plano Trimestral: 90 dias, desconto de 10% e limite de 4 aulas coletivas por semana.
-- Plano Anual: 365 dias, desconto de 20% e sem limite semanal de aulas coletivas.
-- O valor total é calculado a partir do valor-base de R$ 120,00 por mês.
+- **Plano Mensal:** duração de 30 dias, sem desconto e limite de 2 aulas coletivas por semana.
+- **Plano Trimestral:** duração de 90 dias, desconto de 10% e limite de 4 aulas coletivas por semana.
+- **Plano Anual:** duração de 365 dias, desconto de 20% e sem limite semanal de aulas coletivas.
+- O contrato é considerado vigente entre a data de início e a data de término, inclusive.
+- O aluno não pode contratar outro plano enquanto possuir contrato vigente.
+- Na implementação atual, a data de início é definida automaticamente como `date.today()` no método `contratar_plano`.
 
 ## Fluxos alternativos e de exceção
-
 - Se o aluno não estiver cadastrado, o sistema lança `AlunoNaoEncontradoError`.
 - Se o aluno já possuir contrato vigente, o sistema lança `PlanoVigenteError`.
+- Se os argumentos usados para criar o contrato não forem instâncias válidas de `Aluno` e `Plano`, ou se a data de início não for uma data, o construtor de `Contrato` lança `DadosInvalidosError`.
 
 ---
 
-# F4 — Inscrição em aula
+# F4 — Inscrição e cancelamento em aula
 
 ## Ator
 Usuário da aplicação.
 
 ## Objetivo
-Inscrever ou cancelar a inscrição de um aluno em uma aula coletiva, respeitando as regras do plano e da aula.
+Inscrever um aluno em uma aula coletiva ou cancelar uma inscrição existente, respeitando as regras do plano e da aula.
 
 ## Pré-condições
-- O aluno deve estar cadastrado.
-- A aula deve estar cadastrada.
+- O aluno deve estar cadastrado na Academia.
+- A aula deve estar cadastrada na Academia.
 
 ## Fluxo principal — Inscrição
-
-1. O usuário seleciona um aluno e uma aula.
-2. O sistema verifica se o aluno está cadastrado.
-3. O sistema verifica se a aula está cadastrada.
-4. O sistema verifica se o aluno possui plano vigente.
-5. O sistema verifica o limite semanal permitido pelo plano.
-6. O sistema verifica a disponibilidade de vaga.
-7. O sistema verifica se existe outra aula do aluno no mesmo dia e horário.
-8. O sistema registra a inscrição.
+1. O usuário seleciona um aluno e uma aula coletiva.
+2. A Academia verifica se a instância do aluno está cadastrada.
+3. A Academia verifica se a instância da aula está cadastrada.
+4. O sistema procura um contrato vigente para o aluno.
+5. O sistema verifica se o limite semanal de aulas permitido pelo plano foi atingido.
+6. O sistema verifica se o aluno já está inscrito em outra aula no mesmo dia e horário.
+7. A aula verifica se há vaga disponível e registra a inscrição.
+8. A inscrição é concluída.
 
 ## Fluxo principal — Cancelamento
-
-1. O usuário seleciona um aluno e uma aula.
-2. O sistema verifica se o aluno está cadastrado.
-3. O sistema verifica se a aula está cadastrada.
-4. O sistema cancela a inscrição.
-5. A operação é concluída.
+1. O usuário seleciona o aluno e a aula da qual deseja cancelar a inscrição.
+2. A Academia verifica se o aluno está cadastrado.
+3. A Academia verifica se a aula está cadastrada.
+4. A aula verifica se o aluno está inscrito.
+5. Se estiver inscrito, a aula remove o aluno da lista de inscritos.
+6. O cancelamento é concluído.
 
 ## Fluxos alternativos e de exceção
-
 - Se o aluno não estiver cadastrado, o sistema lança `AlunoNaoEncontradoError`.
 - Se a aula não estiver cadastrada, o sistema lança `AulaNaoEncontradaError`.
-- Se o plano não estiver vigente, o sistema lança `PlanoVencidoError`.
-- Se o limite semanal for excedido, o sistema lança `LimiteSemanalExcedidoError`.
+- Se não houver contrato vigente, o sistema lança `PlanoVencidoError`.
+- Se o limite semanal do plano tiver sido atingido, o sistema lança `LimiteSemanalExcedidoError`.
+- Se o aluno já estiver inscrito em outra aula no mesmo dia e horário, o sistema lança `ConflitoDeHorarioError`.
 - Se a aula estiver lotada, o sistema lança `AulaLotadaError`.
-- Se houver outra aula no mesmo dia e horário, o sistema lança `ConflitoDeHorarioError`.
-- Se o aluno não estiver inscrito ao tentar cancelar, o sistema lança `InscricaoNaoEncontradaError`.
+- Se o aluno já estiver inscrito na mesma aula, o método `inscrever` não adiciona uma inscrição duplicada.
+- Se o aluno não estiver inscrito na aula ao tentar cancelar, o sistema lança `InscricaoNaoEncontradaError`.
 
 ---
 
@@ -194,25 +175,23 @@ Inscrever ou cancelar a inscrição de um aluno em uma aula coletiva, respeitand
 Usuário da aplicação.
 
 ## Objetivo
-Registrar a entrada de um aluno na academia com data e hora, permitindo o registro somente quando houver plano vigente.
+Registrar a entrada de um aluno na academia, armazenando a data e a hora e permitindo o registro somente quando houver contrato vigente na data do check-in.
 
 ## Pré-condições
-- O aluno deve estar cadastrado.
+- O aluno deve estar cadastrado na Academia.
 
 ## Fluxo principal
-
-1. O usuário seleciona o aluno.
-2. O sistema verifica se o aluno está cadastrado.
-3. O sistema obtém a data e hora do check-in ou utiliza o momento atual.
-4. O sistema verifica se existe contrato vigente na data do check-in.
-5. O sistema cria o registro de `CheckIn`.
-6. O sistema armazena o registro.
+1. O usuário seleciona um aluno.
+2. A Academia verifica se a instância do aluno está cadastrada.
+3. O sistema recebe a data e a hora informadas ou utiliza o momento atual, caso não seja informado um horário.
+4. A Academia verifica se existe contrato do aluno vigente na data do check-in.
+5. Se houver contrato vigente, a Academia cria um objeto `CheckIn`.
+6. A Academia armazena o registro.
 7. O check-in é concluído.
 
 ## Fluxos alternativos e de exceção
-
 - Se o aluno não estiver cadastrado, o sistema lança `AlunoNaoEncontradoError`.
-- Se o aluno não possuir plano vigente na data do check-in, o sistema lança `PlanoVencidoError`.
+- Se não houver contrato vigente na data do check-in, o sistema lança `PlanoVencidoError`.
 
 ---
 
@@ -222,37 +201,33 @@ Registrar a entrada de um aluno na academia com data e hora, permitindo o regist
 Usuário da aplicação.
 
 ## Objetivo
-Consultar informações sobre contratos próximos do vencimento, frequência dos alunos e ocupação das aulas.
+Consultar contratos próximos do vencimento, a frequência dos alunos em um período e a ocupação das aulas coletivas.
 
 ## Pré-condições
 - A aplicação deve estar em execução.
-- Devem existir dados cadastrados para os relatórios correspondentes.
+- Não é obrigatório haver registros para todos os relatórios: quando não houver dados correspondentes, os métodos retornam listas vazias ou frequências/ocupações iguais a zero, conforme o relatório.
 
 ## Fluxo principal — Planos a vencer
+1. O usuário solicita o relatório de contratos próximos do vencimento.
+2. O sistema utiliza a data de referência informada ou, se não houver, a data atual.
+3. A Academia percorre os contratos cadastrados.
+4. O sistema seleciona os contratos cujo vencimento esteja entre a data de referência e os sete dias seguintes, incluindo os dois limites.
+5. A Academia retorna a lista de contratos encontrados.
 
-1. O usuário solicita o relatório.
-2. O sistema utiliza a data de referência informada ou a data atual.
-3. O sistema percorre os contratos cadastrados.
-4. O sistema seleciona os contratos que vencem entre a data de referência e os próximos 7 dias.
-5. O sistema apresenta os contratos encontrados.
-
-## Fluxo principal — Frequência
-
-1. O usuário informa a data inicial e a data final.
-2. O sistema percorre os alunos cadastrados.
-3. O sistema contabiliza os check-ins de cada aluno dentro do período.
-4. O sistema apresenta a quantidade de check-ins de cada aluno.
+## Fluxo principal — Frequência dos alunos
+1. O usuário informa a data inicial e a data final do período.
+2. A Academia percorre os alunos cadastrados.
+3. Para cada aluno, a Academia conta os check-ins cuja data esteja dentro do período informado, considerando as datas inicial e final.
+4. A Academia retorna cada aluno acompanhado da quantidade de check-ins. Alunos sem check-ins no período aparecem com quantidade zero.
 
 ## Fluxo principal — Ocupação das aulas
-
-1. O usuário solicita o relatório de ocupação.
-2. O sistema percorre as aulas cadastradas.
-3. O sistema obtém a quantidade de inscritos de cada aula.
-4. O sistema obtém a capacidade de cada aula.
-5. O sistema apresenta a ocupação no formato inscritos/capacidade.
+1. O usuário solicita o relatório de ocupação das aulas.
+2. A Academia percorre as aulas cadastradas.
+3. Para cada aula, o sistema obtém a quantidade de alunos inscritos e a capacidade total.
+4. A Academia retorna cada aula acompanhada da quantidade de inscritos e da capacidade, permitindo apresentar a ocupação no formato `inscritos/capacidade`.
 
 ## Fluxos alternativos
-
-- Caso não existam contratos dentro dos próximos 7 dias, o relatório de planos a vencer retorna uma lista vazia.
-- Caso um aluno não possua check-ins no período consultado, sua frequência é apresentada como zero.
-- Caso uma aula não possua inscritos, sua ocupação é apresentada com zero inscritos.
+- Se não houver contratos vencendo nos próximos sete dias, o relatório de planos a vencer retorna uma lista vazia.
+- Se um aluno não possuir check-ins no período, sua frequência é retornada como zero.
+- Se uma aula não possuir alunos inscritos, sua ocupação é retornada com zero inscritos.
+- Se não houver alunos ou aulas cadastradas, os respectivos relatórios retornam listas vazias.
