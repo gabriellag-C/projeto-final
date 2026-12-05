@@ -36,3 +36,15 @@ class AlunoComContratoVigenteError(AcademiaError):
     
 class CpfDuplicadoError(AcademiaError):
     """CPF já existe!"""
+    
+class AlunoNaoEncontradoError(AcademiaError):
+    """Aluno não encontrado"""
+    
+class AulaNaoEncontradaError(AcademiaError):
+    """Aula não encontrada na academia."""
+    
+class AulaJaCadastradaError(AcademiaError):
+    """Aula já existe"""
+
+class AulaComInscritosError(AcademiaError):
+    """A aula possui alunos inscritos."""
