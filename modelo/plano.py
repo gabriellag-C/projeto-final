@@ -4,8 +4,8 @@ VALOR_BASE: float = 120.00
 
 class Plano (ABC):
     def __init__(self, nome: str, meses: int) -> None:
-        self._nome = nome
-        self._meses = meses
+        self._nome: str = nome
+        self._meses: int = meses
     
     @property
     def nome (self) -> str:
