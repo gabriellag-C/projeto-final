@@ -4,7 +4,7 @@ from modelo.excecoes import CapacidadeInformadaInvalidaError, AulaLotadaError, I
 
 
 class AulaColetiva:
-    DIAS_VALIDOS = (
+    DIAS_VALIDOS: tuple[str,...] = (
     "segunda",
     "terça",
     "quarta",
@@ -19,8 +19,8 @@ class AulaColetiva:
         self.instrutor = instrutor
         self.dia_semana = dia_semana
         self.horario = horario
-        self.capacidade = capacidade
         self._alunos_inscritos: list[Aluno] = []
+        self.capacidade = capacidade
         
     @property
     def capacidade(self) -> int:
@@ -28,10 +28,10 @@ class AulaColetiva:
     
     @capacidade.setter
     def capacidade(self, valor: int) -> None:
-        if valor > 0:
-            self._capacidade = valor
+        if valor > 0 and valor >= len(self._alunos_inscritos):
+            self._capacidade: int = valor
         else:
-            raise CapacidadeInformadaInvalidaError("A capacidade deve ser maior que 0!")
+            raise CapacidadeInformadaInvalidaError("A capacidade deve ser positiva e não pode ser menor que a quantidade de alunos inscritos.")
     
     @property
     def modalidade(self) -> str:
@@ -42,7 +42,7 @@ class AulaColetiva:
         valor = valor.strip()
         if  not valor:
             raise DadosAulaInvalidosError ("A modalidade não pode ser vazia")
-        self._modalidade = valor
+        self._modalidade: str = valor
             
     @property
     def instrutor(self) -> str:
@@ -53,7 +53,7 @@ class AulaColetiva:
         valor = valor.strip()
         if not valor:
             raise DadosAulaInvalidosError ("O nome do instrutor não pode ser vazio")
-        self._instrutor = valor
+        self._instrutor: str = valor
             
     @property
     def dia_semana(self) -> str:
@@ -63,16 +63,26 @@ class AulaColetiva:
     def dia_semana(self, valor: str) -> None:
         valor = valor.strip().lower()
         if valor in self.DIAS_VALIDOS:
-            self._dia_semana = valor
+            self._dia_semana: str = valor
         else:
             raise DadosAulaInvalidosError ('Dia informado inválido!')
         
     @property
     def horario (self) -> time:
         return self._horario
+    
     @horario.setter
     def horario(self, valor: time) -> None:
-        self._horario = valor
+        if isinstance(valor, time):
+            self._horario: time = valor
+        else:
+            raise DadosAulaInvalidosError ("Não é do tipo time")
+        
+    def __eq__ (self, outro: object)-> bool:
+        if not isinstance(outro, AulaColetiva):
+            return NotImplemented
+        return ((self.modalidade, self.instrutor, self.dia_semana, self.horario) == 
+                (outro.modalidade, outro.instrutor, outro.dia_semana, outro.horario))
         
     # Inscrição do aluno na aula coletiva
     def inscrever(self, aluno: Aluno) -> None:
@@ -98,4 +108,7 @@ class AulaColetiva:
     def vagas_disponiveis(self) -> int:
         vagas = self._capacidade - self.quantidade_inscritos()
         return vagas
-    
+
+    # Alunos inscritos
+    def aluno_inscrito(self, aluno:Aluno) -> bool:
+        return aluno in self._alunos_inscritos
