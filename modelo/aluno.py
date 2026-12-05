@@ -13,7 +13,6 @@ class Aluno:
         self.data_nascimento = data_nascimento
         self.telefone = telefone
         
-# nome
     @property
     def nome(self) -> str:
         return self._nome
@@ -52,7 +51,6 @@ class Aluno:
             raise DadosInvalidosError("A data de nascimento é maior que a data atual.")
         self._data_nascimento: date = valor
 
-
     @property
     def telefone(self) -> str:
         return self._telefone
@@ -64,5 +62,13 @@ class Aluno:
         valor = valor.strip()
         if not valor:
             raise DadosInvalidosError ("O telefone não pode ser vazio.")
-        self._telefone: str = valor
         
+        numeros = valor.replace("(", "").replace(")", "").replace("-", "").replace(" ", "")
+        
+        if (len(numeros) != 10 and len(numeros) != 11) or not numeros.isdigit():
+            raise DadosInvalidosError("Telefone inválido: informe DDD + número (10 ou 11 dígitos).")
+        self._telefone: str = numeros
+
+# metodos especiais
+    def __str__(self) -> str:
+        return f"{self._nome} (CPF: {self.cpf_formatado()})"
