@@ -63,3 +63,74 @@ class AbaAulasColetivas(QWidget):
         box_inscricao.addWidget(self.combo_inscrever_aula, 1)
         box_inscricao.addWidget(self.btn_inscrever_aula)
         layout.addLayout(box_inscricao)
+
+        self.tabela_aulas = QTableWidget(0, 5)
+        self.tabela_aulas.setHorizontalHeaderLabels(["Modalidade", "Instrutor", "Dia", "Horário", "Ocupação"])
+        self.tabela_aulas.horizontalHeader().setSectionResizeMode(QHeaderView.Stretch)
+        self.tabela_aulas.setEditTriggers(QTableWidget.NoEditTriggers)
+        layout.addWidget(self.tabela_aulas)
+
+    # Abre uma nova turma no quadro de horários da academia
+    def acao_cadastrar_aula(self):
+        modalidade = self.input_modalidade.text()
+        instrutor = self.input_instrutor.text()
+        dia = self.combo_dia_semana.currentText()
+        qhora = self.input_horario.time()
+        horario = time(qhora.hour(), qhora.minute())
+        capacidade = self.spin_vagas.value()
+
+        try:
+            nova_aula = AulaColetiva(modalidade, instrutor, dia, horario, capacidade)
+            self.academia.cadastrar_aula(nova_aula)
+            QMessageBox.information(self, "Sucesso", f"Aula de {nova_aula.modalidade} criada!")
+            self.input_modalidade.clear()
+            self.input_instrutor.clear()
+            self.ao_atualizar()
+        except Exception as erro:
+            QMessageBox.warning(self, "Erro ao Criar Aula", str(erro))
+
+    # Inscreve o aluno na aula escolhida
+    def acao_inscrever_em_aula(self):
+        aluno = self.combo_inscrever_aluno.currentData()
+        aula = self.combo_inscrever_aula.currentData()
+
+        if aluno is None or aula is None:
+            QMessageBox.warning(self, "Atenção", "Cadastre pelo menos um aluno e uma aula antes.")
+            return
+
+        try:
+            self.academia.inscrever_em_aula(aluno, aula)
+            QMessageBox.information(self, "Inscrição Confirmada", f"{aluno.nome} inscrito em {aula.modalidade}!")
+            self.ao_atualizar()
+        except Exception as erro:
+            QMessageBox.warning(self, "Inscrição Recusada", str(erro))
+
+    # Atualiza a lotação das turmas no quadro de horários
+    def atualizar(self):
+        self.combo_inscrever_aluno.clear()
+        for aluno in self.academia.alunos:
+            self.combo_inscrever_aluno.addItem(f"{aluno.nome} ({aluno.cpf_formatado()})", aluno)
+
+        aulas = self.academia.aulas
+        self.tabela_aulas.setRowCount(len(aulas))
+        self.combo_inscrever_aula.clear()
+
+        for row, aula in enumerate(aulas):
+            horario_str = aula.horario.strftime("%H:%M")
+            ocupacao = f"{aula.quantidade_inscritos()}/{aula.capacidade}"
+
+            self.tabela_aulas.setItem(row, 0, QTableWidgetItem(aula.modalidade))
+            self.tabela_aulas.setItem(row, 1, QTableWidgetItem(aula.instrutor))
+            self.tabela_aulas.setItem(row, 2, QTableWidgetItem(aula.dia_semana.capitalize()))
+            self.tabela_aulas.setItem(row, 3, QTableWidgetItem(horario_str))
+            self.tabela_aulas.setItem(row, 4, QTableWidgetItem(ocupacao))
+
+            self.combo_inscrever_aula.addItem(
+                f"{aula.modalidade} ({aula.dia_semana} {horario_str})", aula)
+
+class AbaCheckin(QWidget):
+    def __init__(self, academia: Academia):
+        super().__init__()
+        self.academia = academia
+        self._montar_aba_checkin()
+
