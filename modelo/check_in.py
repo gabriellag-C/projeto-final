@@ -4,11 +4,9 @@ from modelo.aluno import Aluno
 
 @dataclass(frozen=True)
 class CheckIn:
-        aluno: Aluno
-        data_hora: datetime
+    aluno: Aluno
+    data_hora: datetime
 
-        def __str__(self) -> str:
-            return (f"data e hora: {self.data_hora.strftime('%d/%m/%Y %H:%M')} - " 
-                    f"Nome: {self.aluno.nome} com o cpf: {self.aluno.cpf_formatado()}")
-        
-        
+    def __str__(self) -> str:
+        momento: str = self.data_hora.strftime("%d/%m/%Y %H:%M")
+        return f"{momento} - {self.aluno.nome} - ({self.aluno.cpf_formatado})"
