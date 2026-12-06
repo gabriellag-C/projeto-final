@@ -49,5 +49,112 @@ class JanelaPrincipal(QMainWindow):
         self.abas.addTab(self.aba_checkin, "3-- Realizar Check-in")
 
 
+# ====================================================================================================================================================================================================
+    # ABA 1: Matricula de alunos:
 
+    # Monta a ficha de matrícula (nome, CPF, plano) e a lista de alunos ativos
+    def _criar_aba_alunos(self) -> QWidget:
+        aba = QWidget()
+        layout = QVBoxLayout(aba)
+
+        form = QFormLayout()
+        self.input_nome_aluno = QLineEdit()
+        self.input_nome_aluno.setPlaceholderText("Ex: Maria Fulaninha")
+
+        self.input_cpf_aluno = QLineEdit()
+        self.input_cpf_aluno.setPlaceholderText("Somente 11 números")
+        self.input_cpf_aluno.setMaxLength(11)
+
+        self.input_nascimento = QDateEdit()
+        self.input_nascimento.setCalendarPopup(True)
+        self.input_nascimento.setDate(QDate(2000, 1, 1))
+        self.input_nascimento.setDisplayFormat("dd/MM/yyyy")
+
+        self.input_telefone = QLineEdit()
+        self.input_telefone.setPlaceholderText("DDD + Número (Ex: 84999998888)")
+        self.input_telefone.setMaxLength(15)
+
+        self.combo_plano = QComboBox()
+        self.combo_plano.addItems(["Mensal", "Trimestral", "Anual"])
+
+        form.addRow("Nome Completo:", self.input_nome_aluno)
+        form.addRow("CPF:", self.input_cpf_aluno)
+        form.addRow("Data de Nascimento:", self.input_nascimento)
+        form.addRow("Telefone:", self.input_telefone)
+        form.addRow("Plano Contratado:", self.combo_plano)
+        layout.addLayout(form)
+
+        self.btn_cadastrar_aluno = QPushButton("Cadastrar Aluno e Gerar Contrato")
+        self.btn_cadastrar_aluno.clicked.connect(self.acao_cadastrar_aluno)
+        layout.addWidget(self.btn_cadastrar_aluno)
+
+        self.tabela_alunos = QTableWidget(0, 5)
+        self.tabela_alunos.setHorizontalHeaderLabels(["Nome", "CPF", "Telefone", "Plano", "Valor Total"])
+        self.tabela_alunos.horizontalHeader().setSectionResizeMode(QHeaderView.Stretch)
+        self.tabela_alunos.setEditTriggers(QTableWidget.NoEditTriggers)
+        layout.addWidget(self.tabela_alunos)
+
+        return aba
+
+    # Salva a matrícula nova; se o CPF estiver errado ou repetido, avisa na tela
+    def acao_cadastrar_aluno(self):
+        nome = self.input_nome_aluno.text()
+        cpf = self.input_cpf_aluno.text()
+        qdata = self.input_nascimento.date()
+        data_nasc = date(qdata.year(), qdata.month(), qdata.day())
+        telefone = self.input_telefone.text()
+        tipo_plano = self.combo_plano.currentText()
+
+        try:
+            novo_aluno = Aluno(nome, cpf, data_nasc, telefone)
+            self.academia.cadastrar_aluno(novo_aluno)
+
+            if tipo_plano == "Mensal":
+                plano = PlanoMensal()
+            elif tipo_plano == "Trimestral":
+                plano = PlanoTrimestral()
+            else:
+                plano = PlanoAnual()
+
+            contrato = self.academia.contratar_plano(novo_aluno, plano)
+            QMessageBox.information(
+                self,
+                "Sucesso",
+                f"Aluno {novo_aluno.nome} cadastrado no plano {tipo_plano}!\nValor: R$ {contrato.plano.valor_total():.2f}"
+            )
+            self.input_nome_aluno.clear()
+            self.input_cpf_aluno.clear()
+            self.input_telefone.clear()
+            self.atualizar_tudo()
+        except Exception as erro:
+            QMessageBox.warning(self, "Erro de Validação", str(erro))
+
+
+    # ===============================================================================================================================================================================================
+    # Atualização do painel:
+  
+
+    # Atualiza todas as listas da recepção sempre que entra um aluno, aula ou presença
+    def atualizar_tudo(self):
+
+        # Atualiza a lista de matriculados
+        alunos = self.academia.alunos
+        self.tabela_alunos.setRowCount(len(alunos))
+
+        for row, aluno in enumerate(alunos):
+            contrato = self.academia.buscar_contrato_vigente(aluno)
+            nome_plano = contrato.plano.nome if contrato else "Sem contrato"
+            valor_plano = f"R$ {contrato.plano.valor_total():.2f}" if contrato else "-"
+
+            self.tabela_alunos.setItem(row, 0, QTableWidgetItem(aluno.nome))
+            self.tabela_alunos.setItem(row, 1, QTableWidgetItem(aluno.cpf_formatado()))
+            self.tabela_alunos.setItem(row, 2, QTableWidgetItem(aluno.telefone))
+            self.tabela_alunos.setItem(row, 3, QTableWidgetItem(nome_plano))
+            self.tabela_alunos.setItem(row, 4, QTableWidgetItem(valor_plano))
+
+        # Atualiza a lotação das turmas no quadro de horários
+        self.aba_aulas.atualizar()
+
+        # Atualiza a lista de presenças confirmadas no dia
+        self.aba_checkin.atualizar()
     
