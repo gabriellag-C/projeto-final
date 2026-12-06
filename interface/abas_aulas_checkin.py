@@ -70,7 +70,7 @@ class AbaAulasColetivas(QWidget):
         self.tabela_aulas.setEditTriggers(QTableWidget.NoEditTriggers)
         layout.addWidget(self.tabela_aulas)
 
-    # Abre uma nova turma no quadro de horários da academia
+# Abre uma nova turma no quadro de horários da academia
     def acao_cadastrar_aula(self):
         modalidade = self.input_modalidade.text()
         instrutor = self.input_instrutor.text()
@@ -89,7 +89,7 @@ class AbaAulasColetivas(QWidget):
         except Exception as erro:
             QMessageBox.warning(self, "Erro ao Criar Aula", str(erro))
 
-    # Inscreve o aluno na aula escolhida
+# Inscreve o aluno na aula escolhida
     def acao_inscrever_em_aula(self):
         aluno = self.combo_inscrever_aluno.currentData()
         aula = self.combo_inscrever_aula.currentData()
@@ -105,7 +105,7 @@ class AbaAulasColetivas(QWidget):
         except Exception as erro:
             QMessageBox.warning(self, "Inscrição Recusada", str(erro))
 
-    # Atualiza a lotação das turmas no quadro de horários
+# Atualiza a lotação das turmas no quadro de horários
     def atualizar(self):
         self.combo_inscrever_aluno.clear()
         for aluno in self.academia.alunos:
@@ -134,3 +134,54 @@ class AbaCheckin(QWidget):
         self.academia = academia
         self._montar_aba_checkin()
 
+# ABA 3: Entrada na aula (o CHECK-IN): Monta a tela de liberar entrada do aluno na aula e o registro de presença
+
+    def _montar_aba_checkin(self):
+        layout = QVBoxLayout(self)
+
+        form = QFormLayout()
+        self.combo_checkin_aluno = QComboBox()
+
+        form.addRow("Selecione o Aluno (CPF):", self.combo_checkin_aluno)
+        layout.addLayout(form)
+
+        self.btn_realizar_checkin = QPushButton("Confirmar Check-in")
+        self.btn_realizar_checkin.clicked.connect(self.acao_realizar_checkin)
+        layout.addWidget(self.btn_realizar_checkin)
+
+        self.tabela_checkins = QTableWidget(0, 3)
+        self.tabela_checkins.setHorizontalHeaderLabels(["Aluno", "CPF", "Horário / Registro"])
+        self.tabela_checkins.horizontalHeader().setSectionResizeMode(QHeaderView.Stretch)
+        self.tabela_checkins.setEditTriggers(QTableWidget.NoEditTriggers)
+        layout.addWidget(self.tabela_checkins)
+
+# Libera a entrada na aula; se a sala lotou ou o plano não permite, bloqueia e avisa
+
+    def acao_realizar_checkin(self):
+        aluno = self.combo_checkin_aluno.currentData()
+
+        if aluno is None:
+            QMessageBox.warning(self, "Atenção", "Cadastre pelo menos um aluno antes.")
+            return
+
+        try:
+            self.academia.registrar_checkin(aluno)
+            QMessageBox.information(self, "Check-in Confirmado", "Presença registrada com sucesso!")
+            self.atualizar()
+        except Exception as erro:
+            QMessageBox.warning(self, "Check-in Recusado", str(erro))
+
+# Atualiza a lista de presenças confirmadas no dia
+
+    def atualizar(self):
+        self.combo_checkin_aluno.clear()
+        for aluno in self.academia.alunos:
+            self.combo_checkin_aluno.addItem(f"{aluno.nome} ({aluno.cpf_formatado()})", aluno)
+
+        checkins = self.academia.listar_checkins()
+        self.tabela_checkins.setRowCount(len(checkins))
+        for row, chk in enumerate(checkins):
+            data_hora_str = chk.data_hora.strftime("%d/%m/%Y %H:%M:%S")
+            self.tabela_checkins.setItem(row, 0, QTableWidgetItem(chk.aluno.nome))
+            self.tabela_checkins.setItem(row, 1, QTableWidgetItem(chk.aluno.cpf_formatado()))
+            self.tabela_checkins.setItem(row, 2, QTableWidgetItem(data_hora_str))
