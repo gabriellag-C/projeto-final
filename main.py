@@ -1,15 +1,16 @@
 import sys
+
 from PySide6.QtWidgets import QApplication
-from modelo.academia import Academia
+
 from interface.janela_principal import JanelaPrincipal
+from modelo.academia import Academia
 
-
-# Botão de ligar o sistema: inicia o programa, cria a Academia e abre a tela da recepção
-if __name__ == "__main__":
-    app = QApplication(sys.argv)
-
-    sistema_academia = Academia()
-    janela = JanelaPrincipal(sistema_academia)
+def main() -> None:
+    app: QApplication = QApplication(sys.argv)
+    academia: Academia = Academia()
+    janela: JanelaPrincipal = JanelaPrincipal(academia)
     janela.show()
-
     sys.exit(app.exec())
+
+if __name__ == "__main__":
+    main()
