@@ -1,4 +1,4 @@
-# Nome do Projeto 
+# Sistema de Gerenciamento de Academia
 
 Sistema desktop para gerenciamento de uma academia, desenvolvido como projeto final da disciplina de Programação Orientada a Objetos. A aplicação permite controlar alunos, aulas coletivas, planos, contratos, inscrições, check-ins e relatórios de frequência e ocupação.
  
@@ -15,7 +15,7 @@ Tema escolhido: Tema 2 - Academia
  - Python 3.10 ou superior 
  - Git
  - PySide6 
- - Sistema operacional em que foi testado: <Windows 11> 
+ - Sistema operacional em que foi testado: Windows 11
  
 ## Instalação 
  
@@ -38,11 +38,11 @@ Tema escolhido: Tema 2 - Academia
 | F1 | Gestão de alunos — incluir, editar e excluir alunos | Completa |
 | F2 | Gestão de aulas coletivas — incluir, editar e excluir aulas | Completa |
 | F3 | Contratação de planos — Mensal, Trimestral e Anual, com cálculo de valor e término | Completa
-| F4 | nscrição e cancelamento em aulas, com validação das regras de negócio | Completa
+| F4 | Inscrição e cancelamento em aulas, com validação das regras de negócio | Completa
 | F5 | Registro de check-in com validação de plano vigente | Completo |
 | F6 | Relatórios de planos a vencer, frequência e ocupação das aulas | Completa |
  
-## Regras de negócia implementadas
+## Regras de negócio implementadas
 
 - Valor-base de R$ 120,00 por mês.
 - Plano Mensal: 30 dias, sem desconto e limite de 2 aulas coletivas por semana.
@@ -74,18 +74,22 @@ projeto-final/
 │   ├── __init__.py
 │   ├── janela_principal.py
 │   └── [outros módulos da interface]
-├── docs/
-│   ├── casos_de_uso.md
-│   ├── diagrama_de_classes.md
-│   └── img/
-└── [outros diretórios, se existirem]
+└── docs/
+    ├── casos_de_uso.md
+    ├── diagrama_de_classes.md
+    └── img/
+        ├── Diagrama_casos_de_uso.png
+        ├── Diagrama_de_classes.png
+        ├── Diagrama_excecoes.png 
+        └──
 
 O pacote modelo/ concentra as regras de negócio e não importa PySide6. A interface depende do modelo, mantendo a separação entre as regras do sistema e a camada gráfica.
  
 ## Documentação 
  - Casos de uso: docs/casos_de_uso.md 
  - Diagrama de classes: docs/diagrama_de_classes.md 
- 
+ - Diagrama de classes: docs/img/Diagrama_de_classes.png
+ - Hierarquia de exceções: docs/img/Diagrama_excecoes.png
 ## Capturas de tela 
  
 ![Tela principal](docs/img/tela_principal.png) 

@@ -58,7 +58,7 @@ classDiagram
         +meses: int
         +duracao_dias() int
         +desconto() float
-        +limite_aulas_semanais() int ou None
+        +limite_aulas_semanais() int | None
         +valor_total() float
         +__str__() str
     }
@@ -66,19 +66,19 @@ classDiagram
     class PlanoMensal {
         +duracao_dias() int
         +desconto() float
-        +limite_aulas_semanais() int
+        +limite_aulas_semanais() int | None
     }
 
     class PlanoTrimestral {
         +duracao_dias() int
         +desconto() float
-        +limite_aulas_semanais() int
+        +limite_aulas_semanais() int | None
     }
 
     class PlanoAnual {
         +duracao_dias() int
         +desconto() float
-        +limite_aulas_semanais() int ou None
+        +limite_aulas_semanais() int | None
     }
 
     class Contrato {
