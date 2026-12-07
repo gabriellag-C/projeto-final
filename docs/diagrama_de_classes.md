@@ -98,7 +98,7 @@ classDiagram
     }
 
     class AulaColetiva {
-        {static} +DIAS_VALIDOS: tuple~str~
+        {static} +DIAS_VALIDOS: tuple~str~$
         #_modalidade: str
         #_instrutor: str
         #_dia_semana: str
