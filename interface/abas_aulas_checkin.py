@@ -125,6 +125,22 @@ class AbaAulasColetivas(QWidget):
         except Exception as erro:
             QMessageBox.warning(self, "Inscrição Recusada", str(erro))
 
+#Preencher os campos do formulário ao clicar em uma aula na tabela
+    def preencher_campos_aula(self, row: int, column: int):
+        if row < 0 or row >= len(self.academia.aulas):
+            return
+
+        aula = self.academia.aulas[row]
+        self.input_modalidade.setText(aula.modalidade)
+        self.input_instrutor.setText(aula.instrutor)
+        
+        index_dia = self.combo_dia_semana.findText(aula.dia_semana.lower())
+        if index_dia >= 0:
+            self.combo_dia_semana.setCurrentIndex(index_dia)
+            
+        self.input_horario.setTime(QTime(aula.horario.hour, aula.horario.minute))
+        self.spin_vagas.setValue(aula.capacidade)
+
 #Editar aula
     def acao_editar_aula(self):
         linha = self.tabela_aulas.currentRow()
@@ -165,7 +181,7 @@ class AbaAulasColetivas(QWidget):
         except Exception as erro:
             QMessageBox.warning(self, "Exclusão Não Permitida", str(erro))
 
-#cancelar inscrição
+#cancelar inscriçãoS
     def acao_cancelar_inscricao(self):
         aluno = self.combo_inscrever_aluno.currentData()
         aula = self.combo_inscrever_aula.currentData()
