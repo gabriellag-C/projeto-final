@@ -37,8 +37,8 @@ Tema escolhido: Tema 2 - Academia
 | ID | Funcionalidade | Situação (completa / parcial) | 
 | F1 | Gestão de alunos — incluir, editar e excluir alunos | Completa |
 | F2 | Gestão de aulas coletivas — incluir, editar e excluir aulas | Completa |
-| F3 | Contratação de planos — Mensal, Trimestral e Anual, com cálculo de valor e término | Completa |
-| F4 | Inscrição e cancelamento em aulas, com validação das regras de negócio | Completa |
+| F3 | Contratação de planos — Mensal, Trimestral e Anual, com cálculo de valor e término | Completa
+| F4 | Inscrição e cancelamento em aulas, com validação das regras de negócio | Completa
 | F5 | Registro de check-in com validação de plano vigente | Completo |
 | F6 | Relatórios de planos a vencer, frequência e ocupação das aulas | Completa |
  
@@ -73,8 +73,7 @@ projeto-final/
 ├── interface/
 │   ├── __init__.py
 │   ├── janela_principal.py
-│   ├── abas_aulas_checkin.py
-│   └── abas_relatorios.py
+│   └── [outros módulos da interface]
 └── docs/
     ├── casos_de_uso.md
     ├── diagrama_de_classes.md
@@ -82,14 +81,14 @@ projeto-final/
         ├── Diagrama_casos_de_uso.png
         ├── Diagrama_de_classes.png
         ├── Diagrama_excecoes.png 
-        └── tela_principal.png
+        └──
 
 O pacote modelo/ concentra as regras de negócio e não importa PySide6. A interface depende do modelo, mantendo a separação entre as regras do sistema e a camada gráfica.
  
 ## Documentação 
  - Casos de uso: docs/casos_de_uso.md 
- - Diagrama de classes e decisões de modelagem: docs/diagrama_de_classes.md 
- - imagem do diagramaa de classes: docs/img/Diagrama_de_classes.png
+ - Diagrama de classes: docs/diagrama_de_classes.md 
+ - Diagrama de classes: docs/img/Diagrama_de_classes.png
  - Hierarquia de exceções: docs/img/Diagrama_excecoes.png
 ## Capturas de tela 
  

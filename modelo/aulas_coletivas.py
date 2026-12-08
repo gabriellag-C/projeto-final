@@ -112,6 +112,3 @@ class AulaColetiva:
     # Alunos inscritos
     def aluno_inscrito(self, aluno:Aluno) -> bool:
         return aluno in self._alunos_inscritos
-    
-    def __str__(self) -> str:
-        return f"{self.modalidade} - {self.dia_semana} às {self.horario.strftime('%H:%M')}"
