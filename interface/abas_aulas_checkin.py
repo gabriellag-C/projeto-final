@@ -47,6 +47,7 @@ class AbaAulasColetivas(QWidget):
         form.addRow("Capacidade Máxima:", self.spin_vagas)
         layout.addLayout(form)
 
+#Botão Cadastrar
         self.btn_cadastrar_aula = QPushButton("Criar Aula Coletiva")
         self.btn_cadastrar_aula.clicked.connect(self.acao_cadastrar_aula)
         layout.addWidget(self.btn_cadastrar_aula)
@@ -57,18 +58,37 @@ class AbaAulasColetivas(QWidget):
         self.btn_inscrever_aula = QPushButton("Inscrever Aluno na Aula")
         self.btn_inscrever_aula.clicked.connect(self.acao_inscrever_em_aula)
 
+#Botão cancelar inscrição
+        self.btn_cancelar_inscricao = QPushButton("Cancelar Inscrição")
+        self.btn_cancelar_inscricao.clicked.connect(self.acao_cancelar_inscricao)
+
         box_inscricao.addWidget(QLabel("Aluno:"))
         box_inscricao.addWidget(self.combo_inscrever_aluno, 1)
         box_inscricao.addWidget(QLabel("Aula:"))
         box_inscricao.addWidget(self.combo_inscrever_aula, 1)
         box_inscricao.addWidget(self.btn_inscrever_aula)
+        box_inscricao.addWidget(self.btn_cancelar_inscricao)
         layout.addLayout(box_inscricao)
 
         self.tabela_aulas = QTableWidget(0, 5)
         self.tabela_aulas.setHorizontalHeaderLabels(["Modalidade", "Instrutor", "Dia", "Horário", "Ocupação"])
         self.tabela_aulas.horizontalHeader().setSectionResizeMode(QHeaderView.Stretch)
         self.tabela_aulas.setEditTriggers(QTableWidget.NoEditTriggers)
+        self.tabela_aulas.setSelectionBehavior(QTableWidget.SelectRows) 
+        self.tabela_aulas.cellClicked.connect(self.preencher_campos_aula)
         layout.addWidget(self.tabela_aulas)
+
+#Botão editar e excluir aula
+        box_acoes_aula = QHBoxLayout()
+        self.btn_editar_aula = QPushButton("Editar Aula Selecionada")
+        self.btn_editar_aula.clicked.connect(self.acao_editar_aula)
+        
+        self.btn_excluir_aula = QPushButton("Excluir Aula Selecionada")
+        self.btn_excluir_aula.clicked.connect(self.acao_excluir_aula)
+        
+        box_acoes_aula.addWidget(self.btn_editar_aula)
+        box_acoes_aula.addWidget(self.btn_excluir_aula)
+        layout.addLayout(box_acoes_aula)
 
 # Abre uma nova turma no quadro de horários da academia
     def acao_cadastrar_aula(self):
@@ -104,6 +124,62 @@ class AbaAulasColetivas(QWidget):
             self.ao_atualizar()
         except Exception as erro:
             QMessageBox.warning(self, "Inscrição Recusada", str(erro))
+
+#Editar aula
+    def acao_editar_aula(self):
+        linha = self.tabela_aulas.currentRow()
+        if linha < 0:
+            QMessageBox.warning(self, "Atenção", "Selecione uma aula na tabela para editar.")
+            return
+        aula = self.academia.aulas[linha]
+        qhora = self.input_horario.time()
+        try:
+            self.academia.editar_aula(
+                aula,
+                self.input_modalidade.text(),
+                self.input_instrutor.text(),
+                self.combo_dia_semana.currentText(),
+                time(qhora.hour(), qhora.minute()),
+                self.spin_vagas.value()
+            )
+            QMessageBox.information(self, "Sucesso", "Dados da aula atualizados!")
+            self.input_modalidade.clear()
+            self.input_instrutor.clear()
+            self.ao_atualizar()
+        except Exception as erro:
+            QMessageBox.warning(self, "Erro ao Editar Aula", str(erro))
+
+#Excluir aula
+    def acao_excluir_aula(self):
+        linha = self.tabela_aulas.currentRow()
+        if linha < 0:
+            QMessageBox.warning(self, "Atenção", "Selecione uma aula na tabela para excluir.")
+            return
+        aula = self.academia.aulas[linha]
+        try:
+            self.academia.excluir_aula(aula)
+            QMessageBox.information(self, "Sucesso", "Aula excluída com sucesso!")
+            self.input_modalidade.clear()
+            self.input_instrutor.clear()
+            self.ao_atualizar()
+        except Exception as erro:
+            QMessageBox.warning(self, "Exclusão Não Permitida", str(erro))
+
+#cancelar inscrição
+    def acao_cancelar_inscricao(self):
+        aluno = self.combo_inscrever_aluno.currentData()
+        aula = self.combo_inscrever_aula.currentData()
+        if aluno is None or aula is None:
+            QMessageBox.warning(self, "Atenção", "Selecione um aluno e uma aula antes.")
+            return
+        try:
+            self.academia.cancelar_inscricao(aluno, aula)
+            QMessageBox.information(
+                self, "Inscrição Cancelada", f"Inscrição de {aluno.nome} cancelada em {aula.modalidade}!"
+            )
+            self.ao_atualizar()
+        except Exception as erro:
+            QMessageBox.warning(self, "Erro ao Cancelar Inscrição", str(erro))    
 
 # Atualiza a lotação das turmas no quadro de horários
     def atualizar(self):
