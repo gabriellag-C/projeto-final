@@ -62,14 +62,14 @@ class Academia:
         if indice_encontrado is not None:
             self._alunos.pop(indice_encontrado)
      
-    def contratar_plano(self,aluno: Aluno, plano: Plano, inicio: date)-> Contrato:
+    def contratar_plano(self,aluno: Aluno, plano: Plano)-> Contrato:
         if not any(aluno is aluno_cadastrado for aluno_cadastrado in self._alunos):
             raise AlunoNaoEncontradoError("Aluno não cadastrado")
         for contrato in self._contratos:
             if contrato.aluno.cpf == aluno.cpf:
                 if contrato.vigente(date.today()):
                     raise PlanoVigenteError ("Já possui contrato vigente")
-        novo_contrato = Contrato(aluno, plano, inicio=inicio)
+        novo_contrato = Contrato(aluno, plano, inicio=date.today())
         self._contratos.append(novo_contrato)
         return novo_contrato
     
