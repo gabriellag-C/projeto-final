@@ -106,7 +106,7 @@ Associar um plano Mensal, Trimestral ou Anual a um aluno, calculando o valor tot
 2. Seleciona o tipo de plano: Mensal, Trimestral ou Anual.
 3. A Academia verifica se o aluno está cadastrado.
 4. A Academia verifica se o aluno já possui contrato vigente na data atual.
-5. Não havendo contrato vigente, o sistema utiliza a data atual como início do novo contrato.
+5. Não havendo contrato vigente, o usuário informa ou seleciona a data de início do novo contrato.
 6. O objeto `Contrato` calcula a data de término com base na duração do plano.
 7. O objeto `Contrato` calcula o valor total com base no valor mensal de R$ 120,00, na quantidade de meses e no desconto do plano.
 8. A Academia armazena o contrato.
@@ -118,7 +118,6 @@ Associar um plano Mensal, Trimestral ou Anual a um aluno, calculando o valor tot
 - **Plano Anual:** duração de 365 dias, desconto de 20% e sem limite semanal de aulas coletivas.
 - O contrato é considerado vigente entre a data de início e a data de término, inclusive.
 - O aluno não pode contratar outro plano enquanto possuir contrato vigente.
-- Na implementação atual, a data de início é definida automaticamente como `date.today()` no método `contratar_plano`.
 
 ## Fluxos alternativos e de exceção
 - Se o aluno não estiver cadastrado, o sistema lança `AlunoNaoEncontradoError`.
@@ -231,3 +230,4 @@ Consultar contratos próximos do vencimento, a frequência dos alunos em um per�
 - Se um aluno não possuir check-ins no período, sua frequência é retornada como zero.
 - Se uma aula não possuir alunos inscritos, sua ocupação é retornada com zero inscritos.
 - Se não houver alunos ou aulas cadastradas, os respectivos relatórios retornam listas vazias.
+- Se a data inicial for posterior à data final, o sistema informa que o período é inválido e não gera relatório.

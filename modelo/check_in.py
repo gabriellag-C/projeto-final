@@ -9,4 +9,4 @@ class CheckIn:
 
     def __str__(self) -> str:
         momento: str = self.data_hora.strftime("%d/%m/%Y %H:%M")
-        return f"{momento} - {self.aluno.nome} - ({self.aluno.cpf_formatado})"
+        return f"{momento} - {self.aluno.nome} - ({self.aluno.cpf_formatado()})"

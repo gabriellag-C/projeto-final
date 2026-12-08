@@ -20,8 +20,8 @@ classDiagram
         +cadastrar_aluno(aluno: Aluno) None
         +editar_aluno(aluno: Aluno, novo_nome: str, nova_data_nascimento: date, novo_telefone: str) None
         +excluir_aluno(aluno: Aluno) None
-        +contratar_plano(aluno: Aluno, plano: Plano) Contrato
-        +buscar_contrato_vigente(aluno: Aluno) Contrato opcional
+        +contratar_plano(aluno: Aluno, plano: Plano, inicio: date) Contrato
+        +buscar_contrato_vigente(aluno: Aluno) Contrato | None
         +quantidade_aulas_semanais(aluno: Aluno) int
         +pode_inscrever_em_aula(aluno: Aluno) bool
         +cadastrar_aula(aula: AulaColetiva) None
