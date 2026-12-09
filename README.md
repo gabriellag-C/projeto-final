@@ -19,23 +19,34 @@ Tema escolhido: Tema 2 - Academia
  
 ## Instalação 
  
-1. Clone o repositório: 
-       git clone https://github.com/gabriellag-C/projeto-final.git
-       cd projeto-final
+1. Clone o repositório:
+   ```bash
+   git clone https://github.com
+   cd projeto-final
+   ```
 
 2. Crie e ative o ambiente virtual:
    - **Windows (CMD/PowerShell):**
-         python -m venv .venv
-         .venv\Scripts\activate
+     ```cmd
+     python -m venv .venv
+     .venv\Scripts\activate
+     ```
    - **Windows (Git Bash):**
-         py -m venv .venv
-         source .venv/bin/activate
+     ```bash
+     py -m venv .venv
+     source .venv/bin/activate
+     ```
    - **Linux/macOS:**
-         python3 -m venv .venv
-         source .venv/bin/activate
+     ```bash
+     python3 -m venv .venv
+     source .venv/bin/activate
+     ```
 
-3. Instale as dependências: 
-       pip install -r requirements.txt 
+3. Instale as dependências:
+   ```bash
+   pip install -r requirements.txt
+   ```
+
  
 ## Execução 
  
